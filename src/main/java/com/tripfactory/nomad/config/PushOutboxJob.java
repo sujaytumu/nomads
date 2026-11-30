@@ -5,6 +5,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -14,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 
 /** Delivers queued push messages every 20 seconds and tidies up old ones about once an hour. */
 @Component
+@Lazy(false) // lazy start-up is on; these jobs must still start by themselves
 @RequiredArgsConstructor
 @ConditionalOnProperty(name = "nomad.push.worker.enabled", havingValue = "true", matchIfMissing = true)
 public class PushOutboxJob {

@@ -1,0 +1,7 @@
+.git
+.github
+frontend
+android-app
+target
+*.md
+*.ps1
