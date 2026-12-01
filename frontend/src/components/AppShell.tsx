@@ -188,26 +188,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     return () => window.clearTimeout(t);
   }, [router]);
 
-  // Click ripple: any button-styled element gets a soft wave from the tap point.
-  useEffect(() => {
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    const onDown = (e: PointerEvent) => {
-      const el = (e.target as HTMLElement | null)?.closest<HTMLElement>(".btn, .btn-primary, .btn-secondary, .btn-outline, .btn-ghost, .btn-danger");
-      if (!el || (el as HTMLButtonElement).disabled) return;
-      const r = el.getBoundingClientRect();
-      const size = Math.max(r.width, r.height) * 2;
-      const dot = document.createElement("span");
-      dot.className = "btn-ripple";
-      dot.style.width = dot.style.height = `${size}px`;
-      dot.style.left = `${e.clientX - r.left - size / 2}px`;
-      dot.style.top = `${e.clientY - r.top - size / 2}px`;
-      el.appendChild(dot);
-      setTimeout(() => dot.remove(), 650);
-    };
-    document.addEventListener("pointerdown", onDown, { passive: true });
-    return () => document.removeEventListener("pointerdown", onDown);
-  }, []);
-
   // Verify the login once (not on every page change). A stored copy of the profile lets the
   // app paint straight away while the server confirms in the background.
   const load = useCallback(() => {
@@ -353,7 +333,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       const shift = Math.max(-80, Math.min(80, dx * ease));
       el.style.transition = "none";
       el.style.transform = `translateX(${shift}px)`;
-      el.style.opacity = String(1 - Math.min(Math.abs(shift) / 220, 0.25));
     };
     const onEnd = (e: TouchEvent) => {
       if (!on || mode !== "x") return;
@@ -507,7 +486,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <UpdatePrompt />
 
       {/* Mobile: slim top bar */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-800/80 bg-slate-950/85 px-4 backdrop-blur-md lg:hidden">
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-800/80 bg-slate-950/95 px-4 lg:hidden">
         <Link href="/" aria-label="NOMAD home"><Logo /></Link>
         <div className="flex items-center gap-2.5">
           {updateReady && <UpdateButton />}
@@ -525,7 +504,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Mobile: thumb-reach tab bar. The last tab opens everything else. */}
-      <nav aria-label="Quick" className="ig-bar fixed inset-x-0 bottom-0 z-40 flex border-t border-slate-800 bg-slate-950/95 backdrop-blur-xl lg:hidden">
+      <nav aria-label="Quick" className="ig-bar fixed inset-x-0 bottom-0 z-40 flex border-t border-slate-800 bg-slate-950/95 lg:hidden">
         {TABS.map((it) => {
           const here = section === it.section;
           // On another tab: jump back to where you left it. Already on it: tap goes to its start.

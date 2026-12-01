@@ -371,12 +371,12 @@ export default function ExplorePage() {
             <Link key={p.id} href={`/place/${p.id}`} className={`card group overflow-hidden transition-all hover:-translate-y-0.5 ${listView ? "flex" : "block"}`}>
               <div className={`relative ${listView ? "w-36 shrink-0 sm:w-48" : ""}`}>
                 <Cover src={p.imageUrl} alt={p.name} kind={p.category} className={listView ? "h-full min-h-[9rem]" : "h-36"} />
-                <span className="absolute left-3 top-3 rounded-full bg-black/55 px-2.5 py-1 text-xs font-bold text-white ring-1 ring-white/10 backdrop-blur">★ {p.rating.toFixed(1)}</span>
+                <span className="absolute left-3 top-3 rounded-full bg-black/55 px-2.5 py-1 text-xs font-bold text-white ring-1 ring-white/10">★ {p.rating.toFixed(1)}</span>
                 <button
                   type="button"
                   aria-pressed={compare.some((x) => x.id === p.id)}
                   onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleCompare(p); }}
-                  className={`absolute bottom-3 left-3 rounded-full px-2.5 py-1 text-xs font-bold ring-1 ring-white/10 backdrop-blur ${compare.some((x) => x.id === p.id) ? "bg-white text-slate-950" : "bg-black/55 text-white"}`}
+                  className={`absolute bottom-3 left-3 rounded-full px-2.5 py-1 text-xs font-bold ring-1 ring-white/10 ${compare.some((x) => x.id === p.id) ? "bg-white text-slate-950" : "bg-black/55 text-white"}`}
                 >
                   {compare.some((x) => x.id === p.id) ? "✓ Comparing" : "+ Compare"}
                 </button>

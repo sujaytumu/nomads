@@ -256,7 +256,7 @@ function TripSummaryPageInner() {
             {isPayable(summary.status) && !editing && (
               <>
                 <div className="h-20" aria-hidden="true" />
-                <div className="fixed inset-x-0 bottom-14 z-30 border-t border-slate-800 bg-slate-900/95 px-4 py-3 backdrop-blur lg:bottom-0 lg:left-64">
+                <div className="fixed inset-x-0 bottom-14 z-30 border-t border-slate-800 bg-slate-900/95 px-4 py-3 lg:bottom-0 lg:left-64">
                   <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
                     <div>
                       <p className="text-xs text-slate-400">Next: pay to book this trip</p>

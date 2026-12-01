@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 function Box({ value, label }: { value: number; label: string }) {
   const text = String(value).padStart(2, "0");
   return (
-    <div className="count-box min-w-[3.4rem] rounded-2xl border border-brand-500/30 bg-slate-950/50 px-2 py-2 text-center backdrop-blur">
+    <div className="count-box min-w-[3.4rem] rounded-2xl border border-brand-500/30 bg-slate-950/50 px-2 py-2 text-center">
       {/* key re-mounts on change so the digits tick in */}
       <p key={text} className="tick font-display text-2xl font-semibold leading-none sm:text-3xl">{text}</p>
       <p className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">{label}</p>

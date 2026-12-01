@@ -43,7 +43,7 @@ export default function SavedPlaceHeart({ placeId, saved, onChange, className = 
       disabled={busy}
       aria-pressed={saved}
       aria-label={saved ? "Remove from saved places" : "Save place"}
-      className={`grid h-9 w-9 place-items-center rounded-full bg-black/55 text-white ring-1 ring-white/10 backdrop-blur disabled:opacity-60 ${className}`}
+      className={`grid h-9 w-9 place-items-center rounded-full bg-black/55 text-white ring-1 ring-white/10 disabled:opacity-60 ${className}`}
     >
       <svg key={saved ? "on" : "off"} aria-hidden="true" viewBox="0 0 24 24" className={`h-5 w-5 ${saved ? "animate-heart-pop fill-rose-500 stroke-rose-500" : "fill-transparent stroke-current"}`} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M12 21s-8-5.4-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.6-8 11-8 11z" />

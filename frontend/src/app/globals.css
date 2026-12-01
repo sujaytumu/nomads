@@ -55,7 +55,7 @@ h1, h2 {
 }
 
 .card {
-  @apply rounded-3xl border border-slate-800 bg-slate-900/70 backdrop-blur shadow-xl shadow-black/20;
+  @apply rounded-3xl border border-slate-800 bg-slate-900 shadow-xl shadow-black/20;
 }
 
 @layer components {
@@ -101,7 +101,7 @@ p { text-wrap: pretty; }
 
 /* Pages ease in instead of snapping. */
 @keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-main { animation: page-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+main { will-change: transform; animation: page-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
 /* Cards: a hairline top highlight and a smoother lift with a blue glow. */
 .card { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 30px -10px rgba(0, 0, 0, 0.5); }
@@ -262,7 +262,7 @@ main h2:not([class*="text-white"]) {
 .cloud-b { animation: drift 22s ease-in-out infinite reverse; }
 @keyframes twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
 .star { animation: twinkle 2.6s ease-in-out infinite; }
-@keyframes orb-glow { 0%, 100% { filter: drop-shadow(0 0 6px rgba(253, 230, 138, 0.5)); } 50% { filter: drop-shadow(0 0 16px rgba(253, 230, 138, 0.8)); } }
+@keyframes orb-glow { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; } }
 .orb { animation: orb-glow 4s ease-in-out infinite; }
 
 /* =====================================================================
@@ -344,3 +344,19 @@ html[data-theme="light"] .story-ring-seen { background: #dbdbdb; }
   .card { border: 1px solid #ccc !important; break-inside: avoid; }
   a { text-decoration: none !important; }
 }
+
+/* =====================================================================
+   Posh finish: calmer surfaces, comfortable tap targets, no zoom-on-focus.
+   ===================================================================== */
+body { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+.card { border-radius: 1.25rem; border-color: rgb(var(--s-800)); }
+a.card, .card.group { transition: transform 0.2s ease, border-color 0.2s ease; }
+:focus-visible { outline: 2px solid #6f8cff; outline-offset: 2px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, .btn:focus-visible { outline: none; }
+input, select, textarea { transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+/* 16px text stops iOS Safari zooming the page when a field is focused. */
+@media (max-width: 639px) { input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; } }
+/* Fingers: 44px tap targets for buttons and bottom-bar tabs. */
+@media (pointer: coarse) { .btn { min-height: 2.75rem; } .btn-sm { min-height: 2.35rem; } .ig-tab { min-height: 3rem; } }
+/* Long lists: skip layout and paint for cards that are far off screen. */
+.stagger > .card, .stagger > a.card { content-visibility: auto; contain-intrinsic-size: auto 22rem; }

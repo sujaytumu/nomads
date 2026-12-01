@@ -56,8 +56,11 @@ export default function NetworkStatus() {
         return;
       }
       // Rubber-band: the further you pull, the heavier it feels.
-      s.pull = Math.min(110, dy * 0.5);
-      setPull(s.pull);
+      const next = Math.round(Math.min(110, dy * 0.5) / 4) * 4;
+      if (next !== s.pull) {
+        s.pull = next;
+        setPull(next);
+      }
     };
     const onEnd = () => {
       const s = state.current;

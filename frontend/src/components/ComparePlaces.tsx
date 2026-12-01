@@ -22,7 +22,7 @@ export default function ComparePlaces({ picked, onRemove, onClear }: { picked: S
 
   return (
     <>
-      <div className="fixed inset-x-3 bottom-20 z-40 mx-auto flex max-w-md items-center justify-between gap-2 rounded-2xl border border-slate-700 bg-slate-900/95 px-3 py-2 shadow-xl backdrop-blur lg:bottom-6">
+      <div className="fixed inset-x-3 bottom-20 z-40 mx-auto flex max-w-md items-center justify-between gap-2 rounded-2xl border border-slate-700 bg-slate-900/95 px-3 py-2 shadow-xl lg:bottom-6">
         <span className="min-w-0 truncate text-sm">{picked.length} to compare{picked.length === 1 ? " · pick one more" : ""}</span>
         <span className="flex shrink-0 gap-2">
           <button type="button" className="btn btn-secondary btn-sm" onClick={onClear}>Clear</button>

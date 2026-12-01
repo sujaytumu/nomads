@@ -3,6 +3,7 @@ import type { Config } from "tailwindcss";
 // Midnight theme: the original blue/black look. Tailwind's own slate scale is used as-is
 // (950 = near-black page, 900 = surface, 100 = text) with the electric-blue brand scale.
 const config: Config = {
+  future: { hoverOnlyWhenSupported: true },
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
