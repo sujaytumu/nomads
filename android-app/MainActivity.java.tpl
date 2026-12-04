@@ -205,6 +205,9 @@ public class MainActivity extends BridgeActivity {
     s.setDomStorageEnabled(true);
     s.setJavaScriptEnabled(true);
     s.setGeolocationEnabled(true);
+    // Razorpay opens bank / 3-D Secure pages in popups; allow them.
+    s.setJavaScriptCanOpenWindowsAutomatically(true);
+    android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(wv, true);
     wv.addJavascriptInterface(new NomadNative(this), "NomadNative");
     ContextCompat.registerReceiver(this, onDownloadDone,
         new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE), ContextCompat.RECEIVER_EXPORTED);
@@ -249,6 +252,30 @@ public class MainActivity extends BridgeActivity {
     }
 
     wv.setWebViewClient(new BridgeWebViewClient(getBridge()) {
+      // UPI / wallet apps (GPay, PhonePe, Paytm...) are opened through upi:// and intent:// links,
+      // which a WebView can't open by itself. Hand them to the phone; everything else loads in-app.
+      @Override
+      public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
+        Uri u = request.getUrl();
+        String scheme = u.getScheme() == null ? "" : u.getScheme().toLowerCase();
+        if (scheme.equals("http") || scheme.equals("https") || scheme.equals("file") || scheme.equals("about")
+            || scheme.equals("blob") || scheme.equals("data") || scheme.equals("capacitor") || scheme.equals("javascript")) {
+          return super.shouldOverrideUrlLoading(view, request);
+        }
+        try {
+          Intent i = scheme.equals("intent")
+              ? Intent.parseUri(u.toString(), Intent.URI_INTENT_SCHEME)
+              : new Intent(Intent.ACTION_VIEW, u);
+          i.addCategory(Intent.CATEGORY_BROWSABLE);
+          i.setComponent(null);
+          i.setSelector(null);
+          startActivity(i);
+        } catch (Exception e) {
+          Toast.makeText(MainActivity.this, "No app found to complete this. Try another payment method.", Toast.LENGTH_LONG).show();
+        }
+        return true;
+      }
+
       @Override
       public void onPageStarted(WebView view, String url, Bitmap favicon) {
         super.onPageStarted(view, url, favicon);

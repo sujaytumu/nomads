@@ -8,6 +8,7 @@ import ProtectedPage from "@/components/ProtectedPage";
 import TripSteps from "@/components/TripSteps";
 import { api } from "@/lib/api";
 import { createPayment, verifyPayment } from "@/lib/paymentApi";
+import { withWakeRetry } from "@/lib/warmup";
 import { loadRazorpayScript, RazorpayHandlerResponse } from "@/lib/razorpay";
 import { fetchTrip } from "@/lib/tripApi";
 import {
@@ -41,7 +42,12 @@ function PaymentPageInner() {
   const [paid, setPaid] = useState(false);
   const [orderId, setOrderId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const keyId = (process as any)?.env?.NEXT_PUBLIC_RAZORPAY_KEY_ID || "";
+  const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "";
+
+  // Fetch Razorpay's checkout script now, so tapping Pay opens it instantly.
+  useEffect(() => {
+    loadRazorpayScript().catch(() => undefined);
+  }, []);
 
   // Load the user's trips. If we arrived with ?tripRequestId=X (from the
   // planner, a package enrollment or My Trips) make sure that exact trip is
@@ -103,13 +109,21 @@ function PaymentPageInner() {
       return;
     }
     const id = Number(selected.tripRequestId);
+    if (!keyId) {
+      setError("Payments aren't available right now. Please try again later.");
+      return;
+    }
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      setError("You're offline. Connect to the internet and try again.");
+      return;
+    }
     setPaying(true);
 
     let data;
     try {
       data = await createPayment({ tripRequestId: id });
     } catch (e: any) {
-      setError(e?.response?.data?.message || e?.message || "Couldn't start the payment");
+      setError(e?.response?.data?.message || (e?.response ? "Couldn't start the payment. Please try again." : "Can't reach the server right now. Please try again in a moment."));
       setPaying(false);
       return;
     }
@@ -145,26 +159,20 @@ function PaymentPageInner() {
       setPaying(false);
       return;
     }
-    if (!keyId) {
-      setError("Payments aren't configured (missing NEXT_PUBLIC_RAZORPAY_KEY_ID).");
-      setPaying(false);
-      return;
-    }
-
     const options = {
       key: keyId,
-      amount: Number(data.amount) * 100,
+      amount: Math.round(Number(data.amount) * 100),
       currency: "INR",
       name: "NOMAD",
       description: `${tripTitle(selected)} (#${id})`,
       order_id: data.razorpayOrderId,
       handler: async (response: RazorpayHandlerResponse) => {
         try {
-          const verified = await verifyPayment({
+          const verified = await withWakeRetry(() => verifyPayment({
             razorpayOrderId: response.razorpay_order_id,
             razorpayPaymentId: response.razorpay_payment_id,
             razorpaySignature: response.razorpay_signature,
-          });
+          }));
           if (verified.paymentStatus === "CAPTURED") {
             finish(id);
           } else {
@@ -172,7 +180,7 @@ function PaymentPageInner() {
             setPaying(false);
           }
         } catch (e: any) {
-          setError(e?.response?.data?.message || "We couldn't confirm your payment. Check My Trips before retrying.");
+          setError(e?.response?.data?.message || "We couldn't confirm your payment yet. If money was deducted, your trip will show as booked in My Trips shortly. Please check there before paying again.");
           setPaying(false);
         }
       },
@@ -185,8 +193,17 @@ function PaymentPageInner() {
       },
     };
 
-    const razorpay = new (window as any).Razorpay(options);
-    razorpay.open();
+    try {
+      const razorpay = new (window as any).Razorpay(options);
+      razorpay.on?.("payment.failed", (r: any) => {
+        setError(r?.error?.description || "The payment failed. You haven't been charged. Please try again or use another method.");
+        setPaying(false);
+      });
+      razorpay.open();
+    } catch {
+      setError("The payment window couldn't open. Please try again.");
+      setPaying(false);
+    }
   };
 
   const meta = statusMeta(selected?.status);

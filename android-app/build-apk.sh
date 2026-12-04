@@ -51,6 +51,8 @@ sed -e "s/__APP_ID__/$APP_ID/" -e "s/__LAPTOP__/$LAPTOP/" -e "s/__VARIANT__/$VAR
 MANIFEST=android/app/src/main/AndroidManifest.xml
 # permissions: location (maps/pickup), legacy storage for Android 9 and below
 sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />\n    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />#' "$MANIFEST"
+# Let the app see UPI apps so Razorpay's UPI intent flow can open them (Android 11+ package visibility).
+sed -i 's#<application#<queries>\n        <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="upi" /></intent>\n        <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="intent" /></intent>\n    </queries>\n    <application#' "$MANIFEST"
 if [ "$LAPTOP" = true ]; then
   sed -i 's#<activity#<activity android:screenOrientation="sensorLandscape"#' "$MANIFEST"
 fi
