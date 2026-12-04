@@ -8,6 +8,25 @@ import dynamic from "next/dynamic";
 
 const MapPicker = dynamic(() => import("@/components/MapPicker"), { ssr: false });
 
+/** Turn raw network/server failures into something a person can act on. */
+function friendlyError(err: any, mode: string): string {
+  const status = err?.response?.status;
+  const serverMsg = err?.response?.data?.message;
+  if (!err?.response) {
+    if (err?.code === "ECONNABORTED") return "The server is taking too long to respond. Please try again in a moment.";
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return "You're offline. Check your connection and try again.";
+    return "Can't reach the server right now. Please try again in a moment.";
+  }
+  if (status === 401 || status === 403) return mode === "login" ? "Incorrect email or password." : serverMsg || "Not allowed.";
+  if (status === 409) return "An account with this email already exists. Try logging in instead.";
+  if (status === 429) return "Too many attempts. Please wait a minute and try again.";
+  if (status && status >= 500) return "Something went wrong on our side. Please try again shortly.";
+  return serverMsg ? String(serverMsg) : "Something went wrong. Please try again.";
+}
+
+const safeGet = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export default function AuthPage() {
   const [mode, setMode] = useState<"login" | "register" | "forgot" | "reset">("login");
   const [resetToken, setResetToken] = useState("");
@@ -46,7 +65,7 @@ export default function AuthPage() {
       return;
     }
     // Already signed in: the login page has nothing to offer (replace, so Back doesn't return here).
-    if (localStorage.getItem("nomad_token")) {
+    if (safeGet("nomad_token")) {
       window.location.replace("/");
       return;
     }
@@ -54,6 +73,7 @@ export default function AuthPage() {
   }, []);
 
   const goMode = (m: "login" | "register" | "forgot") => {
+    if (m === "register") import("@/components/MapPicker").catch(() => undefined);
     setMode(m);
     setError(null);
     setInfo(null);
@@ -61,17 +81,20 @@ export default function AuthPage() {
   };
 
   // After a successful login: let the phone/browser offer to save the password, then open the app.
-  const finishLogin = (token: string) => {
-    localStorage.setItem("nomad_token", token);
+  const finishLogin = (token?: string) => {
+    if (!token) throw new Error("Login didn't complete. Please try again.");
+    try { localStorage.setItem("nomad_token", token); } catch { throw new Error("Your browser is blocking storage, so we can't keep you signed in. Please allow site data and try again."); }
     try { (window as any).NomadNative?.loginSuccess?.(); } catch { /* not in the Android app */ }
+    let stored: Promise<unknown> = Promise.resolve();
     try {
       const PC = (window as any).PasswordCredential;
       if (PC && navigator.credentials?.store) {
-        navigator.credentials.store(new PC({ id: form.email, password: form.password, name: form.name || form.email }));
+        stored = Promise.resolve(navigator.credentials.store(new PC({ id: form.email, password: form.password, name: form.name || form.email }))).catch(() => undefined);
       }
     } catch { /* browser doesn't support it */ }
-    // replace (not assign) so the Back button never returns to the login page
-    setTimeout(() => window.location.replace("/"), 300);
+    // Give the browser a moment to save the password, but never make the person wait for it.
+    // replace (not assign) so the Back button never returns to the login page.
+    Promise.race([stored, new Promise((r) => setTimeout(r, 250))]).then(() => window.location.replace("/"));
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -81,11 +104,20 @@ export default function AuthPage() {
 
   const handleSubmit = async () => {
     if (submitting) return;
-    setSubmitting(true);
     setError(null);
+    const email = form.email.trim();
+    if (mode !== "reset" && !EMAIL_RE.test(email)) return setError("Enter a valid email address.");
+    if ((mode === "login") && !form.password) return setError("Enter your password.");
+    if (mode === "register") {
+      if (!form.name.trim()) return setError("Enter your name.");
+      if (form.password.length < 8) return setError("Password must be at least 8 characters.");
+      if (!form.city) return setError("Select your city.");
+      if (!form.latitude || !form.longitude) return setError("Set your location so we can show pickup and nearby places.");
+    }
+    setSubmitting(true);
     try {
       if (mode === "forgot") {
-        await withWakeRetry(() => forgotPassword(form.email.trim()));
+        await withWakeRetry(() => forgotPassword(email));
         setInfo("If that email is registered, a reset link is on its way. Check your inbox and spam folder.");
         setSubmitting(false);
         return;
@@ -105,8 +137,8 @@ export default function AuthPage() {
       }
       if (mode === "register") {
         const data = await withWakeRetry(() => register({
-          name: form.name,
-          email: form.email,
+          name: form.name.trim(),
+          email,
           phoneNumber: form.phoneNumber,
           password: form.password,
           city: form.city,
@@ -117,13 +149,11 @@ export default function AuthPage() {
         }));
         finishLogin(data.token);
       } else {
-        const data = await withWakeRetry(() => login({ email: form.email, password: form.password }));
+        const data = await withWakeRetry(() => login({ email, password: form.password }));
         finishLogin(data.token);
       }
     } catch (err) {
-      // try to read server message
-      const message = (err as any)?.response?.data?.message || (err as any)?.message || "Auth failed";
-      setError(String(message));
+      setError(err instanceof Error && !(err as any).response && !(err as any).code ? err.message : friendlyError(err, mode));
       setSubmitting(false);
     }
   };
@@ -160,11 +190,11 @@ export default function AuthPage() {
             <input name="name" value={form.name} onChange={handleChange} placeholder="Name" autoComplete="name" className={`${input} md:col-span-2`} />
           )}
           {mode !== "reset" && (
-            <input id="email" name="email" type="email" value={form.email} onChange={handleChange} placeholder="Email" autoComplete="username" inputMode="email" required className={`${input} md:col-span-2`} />
+            <input id="email" name="email" type="email" value={form.email} onChange={handleChange} placeholder="Email" autoComplete="username" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoFocus aria-label="Email" required className={`${input} md:col-span-2`} />
           )}
           {mode !== "forgot" && (
             <div className="relative md:col-span-2">
-              <input id="password" name="password" type={showPw ? "text" : "password"} value={form.password} onChange={handleChange} placeholder={mode === "reset" ? "New password" : "Password"} autoComplete={mode === "login" ? "current-password" : "new-password"} required className={`${input} pr-16`} />
+              <input id="password" name="password" type={showPw ? "text" : "password"} value={form.password} onChange={handleChange} placeholder={mode === "reset" ? "New password" : "Password"} autoComplete={mode === "login" ? "current-password" : "new-password"} aria-label="Password" enterKeyHint="go" required className={`${input} pr-16`} />
               <button type="button" onClick={() => setShowPw((v) => !v)} aria-label={showPw ? "Hide password" : "Show password"} className="absolute inset-y-0 right-3 text-xs font-semibold text-slate-400">{showPw ? "Hide" : "Show"}</button>
             </div>
           )}
@@ -203,7 +233,7 @@ export default function AuthPage() {
             </>
           )}
           <button type="submit" className="btn btn-primary w-full py-3 md:col-span-2" disabled={submitting}>
-            {submitting ? "Please wait…" : mode === "register" ? "Create account" : mode === "forgot" ? "Send reset link" : mode === "reset" ? "Save new password" : "Log in"}
+            {submitting ? (<><span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />Please wait…</>) : mode === "register" ? "Create account" : mode === "forgot" ? "Send reset link" : mode === "reset" ? "Save new password" : "Log in"}
           </button>
         </form>
         {submitting && (

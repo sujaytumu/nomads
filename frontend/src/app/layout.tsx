@@ -5,7 +5,7 @@ import "./globals.css";
 import AppShell from "@/components/AppShell";
 
 const body = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-body", display: "swap" });
-const display = Fraunces({ subsets: ["latin"], variable: "--font-display", display: "swap" });
+const display = Fraunces({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-display", display: "swap" });
 
 const apiOrigin = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -31,6 +31,8 @@ export default function RootLayout({
         {/* Start the connection to the API while the page is still loading */}
         {apiOrigin && <link rel="preconnect" href={apiOrigin} crossOrigin="anonymous" />}
         {apiOrigin && <link rel="dns-prefetch" href={apiOrigin} />}
+        {/* Wake the sleeping free backend the moment any page starts loading, before React even boots. */}
+        {apiOrigin && <script dangerouslySetInnerHTML={{ __html: `try{fetch(${JSON.stringify(apiOrigin + "/actuator/health")},{mode:"no-cors",cache:"no-store",keepalive:true}).catch(function(){})}catch(e){}` }} />}
       </head>
       <body>
         <AppShell>{children}</AppShell>
