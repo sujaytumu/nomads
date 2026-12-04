@@ -1,8 +1,7 @@
-import { api } from "./api";
+import { api, getCached } from "./api";
 
 export async function fetchWishlistIds(): Promise<number[]> {
-  const { data } = await api.get("/api/wishlist/ids");
-  return data as number[];
+  return getCached<number[]>("/api/wishlist/ids", { ttl: 15000 });
 }
 
 export async function fetchWishlist() {

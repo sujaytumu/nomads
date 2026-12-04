@@ -1,4 +1,4 @@
-import { api } from "./api";
+import { api, getCached } from "./api";
 
 export type PackageSort = "" | "price_asc" | "price_desc" | "name";
 
@@ -15,6 +15,6 @@ export async function searchPackages(query: PackageQuery) {
   if (query.minPrice) params.minPrice = query.minPrice;
   if (query.maxPrice) params.maxPrice = query.maxPrice;
   if (query.sort) params.sort = query.sort;
-  const { data } = await api.get("/api/packages/search", { params });
-  return data as any[];
+  const qs = new URLSearchParams(params).toString();
+  return getCached<any[]>(`/api/packages/search?${qs}`, { ttl: 30000 });
 }

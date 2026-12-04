@@ -65,6 +65,7 @@ export function getCached<T = any>(url: string, opts: { ttl?: number; persist?: 
     .get(url)
     .then((r) => {
       mem.set(url, { at: Date.now(), data: r.data });
+      if (mem.size > 150) mem.delete(mem.keys().next().value as string); // drop the oldest entry
       if (opts.persist && typeof window !== "undefined") {
         try {
           localStorage.setItem(PREFIX + url, JSON.stringify(r.data));

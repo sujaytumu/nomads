@@ -1,4 +1,4 @@
-import { api } from "./api";
+import { getCached } from "./api";
 
 export type SearchItem = {
   id: number;
@@ -26,7 +26,7 @@ export type SearchResult = {
 export type Suggestion = { type: "CITY" | "PLACE"; label: string; subLabel: string; placeId?: number | null; city: string };
 
 export async function suggestPlaces(q: string): Promise<Suggestion[]> {
-  const { data } = await api.get("/api/places/search/suggest", { params: { q } });
+  const data = await getCached<Suggestion[]>(`/api/places/search/suggest?q=${encodeURIComponent(q)}`, { ttl: 60000 });
   return Array.isArray(data) ? data : [];
 }
 
@@ -48,6 +48,6 @@ export async function searchPlaces(p: SearchParams): Promise<SearchResult> {
     const v = p[k];
     if (v !== undefined && v !== "" && v !== null) params[k] = v as string | number;
   });
-  const { data } = await api.get("/api/places/search", { params });
-  return data as SearchResult;
+  const qs = new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)])).toString();
+  return getCached<SearchResult>(`/api/places/search?${qs}`, { ttl: 30000 });
 }

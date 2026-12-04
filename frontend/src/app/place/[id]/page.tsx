@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { api } from "@/lib/api";
+import { getCached } from "@/lib/api";
 import { toast } from "@/lib/toast";
 import { PlaceSkeleton } from "@/components/Skeleton";
 import DirectionsButton from "@/components/DirectionsButton";
@@ -32,10 +32,9 @@ export default function PlaceDetailsPage() {
     async function load() {
       setLoading(true);
       try {
-        const res = await api.get(`/api/places/${id}`);
+        const d = await getCached<any>(`/api/places/${id}`, { ttl: 60000 });
         if (!cancelled) {
-          setPlace(res.data);
-          const d = res.data;
+          setPlace(d);
           if (d && typeof d.id === "number") rememberPlace({ id: d.id, name: d.name, city: d.city, category: d.category, imageUrl: d.imageUrl });
         }
       } catch (e: any) {
