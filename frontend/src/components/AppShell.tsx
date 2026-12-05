@@ -31,6 +31,7 @@ const GROUPS: Group[] = [
       { href: "/explore", label: "Explore", icon: "M21 21l-4.3-4.3M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z" },
       { href: "/packages", label: "Packages", icon: "M4 8l8-4 8 4-8 4-8-4zM4 8v8l8 4 8-4V8" },
       { href: "/map", label: "Map", icon: "M9 4l-6 2v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14" },
+      { href: "/phrasebook", label: "Phrasebook", icon: "M4 5h7a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2H4zM20 5h-6M20 10h-6M20 15h-6" },
       { href: "/wishlist", label: "Wishlist", icon: "M12 21s-8-5.4-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.6-8 11-8 11z" },
     ],
   },
@@ -57,7 +58,7 @@ const ADMIN_GROUP: Group = {
 };
 
 // Pages that work without signing in. Everything else sends you to /auth first.
-const isPublic = (path: string) => path === "/auth" || path.startsWith("/share/");
+const isPublic = (path: string) => path === "/auth" || path.startsWith("/share/") || path === "/phrasebook";
 
 // Each phone tab owns a group of pages. Anything not listed belongs to "More".
 type Section = "home" | "plan" | "trips" | "more";
