@@ -17,6 +17,7 @@ import TripEssentials from "@/components/TripEssentials";
 import TripBudget from "@/components/TripBudget";
 import TripRecap from "@/components/TripRecap";
 import JourneyOverview from "@/components/JourneyOverview";
+import SunTimes from "@/components/SunTimes";
 import GettingThere from "@/components/GettingThere";
 import TripAlternates from "@/components/TripAlternates";
 import TripHealthCard from "@/components/TripHealthCard";
@@ -301,6 +302,8 @@ function TripSummaryPageInner() {
                 <TripAssistant tripId={Number(summary.tripRequestId)} />
               </>
             )}
+
+            {summary.status !== "CANCELLED" && <SunTimes tripDate={summary.tripDate} city={summary.city} />}
 
             <TripRecap tripId={summary.tripRequestId} city={summary.city} status={summary.status} tripDate={summary.tripDate} days={Number(summary.days) || 1} plans={summary.plans || []} />
 
