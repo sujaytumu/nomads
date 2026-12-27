@@ -18,6 +18,7 @@ import TripBudget from "@/components/TripBudget";
 import TripRecap from "@/components/TripRecap";
 import JourneyOverview from "@/components/JourneyOverview";
 import SunTimes from "@/components/SunTimes";
+import KnowBeforeYouGo from "@/components/KnowBeforeYouGo";
 import GettingThere from "@/components/GettingThere";
 import TripAlternates from "@/components/TripAlternates";
 import TripHealthCard from "@/components/TripHealthCard";
@@ -301,6 +302,10 @@ function TripSummaryPageInner() {
                 <TripHealthCard tripId={Number(summary.tripRequestId)} version={`${summary.itineraryRevision ?? 0}`} />
                 <TripAssistant tripId={Number(summary.tripRequestId)} />
               </>
+            )}
+
+            {summary.status !== "CANCELLED" && (
+              <KnowBeforeYouGo trip={{ interest: summary.interest, travelMode: summary.travelMode, groupSize: summary.groupSize, pickupRequired: summary.pickupRequired, tripDate: summary.tripDate }} />
             )}
 
             {summary.status !== "CANCELLED" && <SunTimes tripDate={summary.tripDate} city={summary.city} />}
