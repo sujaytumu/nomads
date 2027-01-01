@@ -31,8 +31,6 @@ export default function RootLayout({
         {/* Start the connection to the API while the page is still loading */}
         {apiOrigin && <link rel="preconnect" href={apiOrigin} crossOrigin="anonymous" />}
         {apiOrigin && <link rel="dns-prefetch" href={apiOrigin} />}
-        {/* Wake the sleeping free backend the moment any page starts loading, before React even boots. */}
-        {apiOrigin && <script dangerouslySetInnerHTML={{ __html: `try{fetch(${JSON.stringify(apiOrigin + "/actuator/health")},{mode:"no-cors",cache:"no-store",keepalive:true}).catch(function(){})}catch(e){}` }} />}
       </head>
       <body>
         <AppShell>{children}</AppShell>

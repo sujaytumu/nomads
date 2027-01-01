@@ -3,9 +3,8 @@ import { api } from "./api";
 let started = false;
 
 /**
- * The free backend goes to sleep when idle and takes a while to boot. Pinging it
- * the moment the app opens lets that boot happen while the person is still typing
- * their email, instead of after they press "Log in".
+ * Only used on the login screen: the person is about to call the API anyway, so the
+ * boot can overlap with typing their email. Nothing else pings the backend.
  */
 export function warmUpBackend() {
   if (started || typeof window === "undefined") return;

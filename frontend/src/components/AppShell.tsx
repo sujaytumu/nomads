@@ -16,7 +16,6 @@ import UpdateButton from "@/components/UpdateButton";
 import UpdatePrompt from "@/components/UpdatePrompt";
 import { useAppUpdate } from "@/lib/useAppUpdate";
 import { saveOfflineTrips } from "@/lib/offlineTrips";
-import { warmUpBackend } from "@/lib/warmup";
 
 type Item = { href: string; label: string; icon: string; badge?: boolean };
 type Group = { title: string; items: Item[] };
@@ -138,8 +137,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }
   const live = useRef({ section, open, last, path, authState });
   live.current = { section, open, last, path, authState };
-
-  useEffect(() => warmUpBackend(), []);
 
   // After a new release, a screen still running the old version can fail to load a page's code
   // (the tap does nothing). Reload once to pick up the new version instead of staying stuck.

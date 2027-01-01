@@ -84,7 +84,7 @@ export default function Reminders({ updateReady, build }: { updateReady: boolean
     };
 
     run();
-    const timer = setInterval(run, 5 * 60 * 1000);
+    const timer = setInterval(() => document.visibilityState === "visible" && run(), 5 * 60 * 1000);
     const onVisible = () => document.visibilityState === "visible" && run();
     document.addEventListener("visibilitychange", onVisible);
     return () => {
