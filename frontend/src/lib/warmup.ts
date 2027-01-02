@@ -3,8 +3,8 @@ import { api } from "./api";
 let started = false;
 
 /**
- * Only used on the login screen: the person is about to call the API anyway, so the
- * boot can overlap with typing their email. Nothing else pings the backend.
+ * Not called anywhere now: nothing pings or wakes the backend on its own.
+ * The first real request wakes it, and withWakeRetry below waits it out.
  */
 export function warmUpBackend() {
   if (started || typeof window === "undefined") return;

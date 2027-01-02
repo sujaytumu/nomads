@@ -27,7 +27,7 @@ public class PushOutboxJob {
     private final AtomicInteger ticks = new AtomicInteger();
 
     @Scheduled(initialDelayString = "${nomad.push.worker.initial-delay-ms:30000}",
-               fixedDelayString = "${nomad.push.worker.interval-ms:20000}")
+               fixedDelayString = "${nomad.push.worker.interval-ms:120000}")
     public void run() {
         try {
             int n = pushService.deliverDue();

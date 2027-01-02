@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { fetchUnreadCount } from "@/lib/inboxApi";
 
-/** Bell with an unread badge. Checks quietly every few minutes while the tab is open, when you come back to the tab, and when you change page. */
+/** Bell with an unread badge. Checks when you open the app, when you come back to the tab, and when you change page. */
 export default function NotificationBell({ className = "" }: { className?: string }) {
   const [unread, setUnread] = useState(0);
   const path = usePathname();
@@ -14,12 +14,10 @@ export default function NotificationBell({ className = "" }: { className?: strin
     let live = true;
     const load = () => fetchUnreadCount().then((n) => live && setUnread(n)).catch(() => undefined);
     load();
-    const t = setInterval(() => document.visibilityState === "visible" && load(), 180000);
     const onVisible = () => document.visibilityState === "visible" && load();
     document.addEventListener("visibilitychange", onVisible);
     return () => {
       live = false;
-      clearInterval(t);
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [path]);

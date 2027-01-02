@@ -9,7 +9,7 @@ import { fetchLive, shareLive, stopLive, type SharedPosition } from "@/lib/liveA
 import { errorText, toast } from "@/lib/toast";
 
 const SEND_EVERY_MS = 20000;
-const POLL_EVERY_MS = 15000;
+const POLL_EVERY_MS = 20000;
 
 const ago = (s: number) => (s < 45 ? "just now" : s < 3600 ? `${Math.round(s / 60)} min ago` : `${Math.round(s / 3600)} h ago`);
 
@@ -31,7 +31,7 @@ export default function LiveGroupMap({ groupId }: { groupId: number }) {
 
   useEffect(() => {
     load();
-    const t = window.setInterval(load, POLL_EVERY_MS);
+    const t = window.setInterval(() => document.visibilityState === "visible" && load(), POLL_EVERY_MS);
     return () => window.clearInterval(t);
   }, [load]);
 

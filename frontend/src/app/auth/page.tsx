@@ -2,7 +2,7 @@
 
 import { forgotPassword, login, register, resetPassword } from "@/lib/authApi";
 import { useEffect, useState } from "react";
-import { warmUpBackend, withWakeRetry } from "@/lib/warmup";
+import { withWakeRetry } from "@/lib/warmup";
 import UseLocationButton from "@/components/UseLocationButton";
 import dynamic from "next/dynamic";
 
@@ -48,7 +48,6 @@ export default function AuthPage() {
   const [submitting, setSubmitting] = useState(false);
   const [seconds, setSeconds] = useState(0);
 
-  useEffect(() => warmUpBackend(), []);
   useEffect(() => {
     if (!submitting) return setSeconds(0);
     const t = setInterval(() => setSeconds((s) => s + 1), 1000);

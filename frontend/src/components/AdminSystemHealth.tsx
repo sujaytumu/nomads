@@ -28,7 +28,7 @@ export default function AdminSystemHealth() {
 
   useEffect(() => {
     load();
-    const t = window.setInterval(load, 15000);
+    const t = window.setInterval(() => document.visibilityState === "visible" && load(), 60000);
     return () => window.clearInterval(t);
   }, [load]);
 
